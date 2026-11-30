@@ -442,6 +442,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1089754634}
   - component: {fileID: 1089754633}
+  - component: {fileID: 1089754635}
   m_Layer: 0
   m_Name: GameObject
   m_TagString: Untagged
@@ -481,6 +482,40 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1089754635
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1089754632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbbf6945ca4e3f346b0dc085751f79d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  udpPort: 9000
+  xAddress: /blob0:u
+  yAddress: /blob0:v
+  waterRenderer: {fileID: 1561136491}
+  invisibleBallMarker: {fileID: 0}
+  normalMapProperty: _BumpMap
+  flipX: 0
+  flipY: 0
+  resolution: 256
+  debugHighHeightBump: 1
+  brushRadius: 0.14
+  rippleStrength: 1.5
+  damping: 0.985
+  normalStrength: 25
+  onlyRippleWhenMoving: 1
+  xCoord: 0
+  yCoord: 0
+--- !u!23 &1561136491 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: e11d868fcad53d8449c5f42614932a9c, type: 3}
+  m_PrefabInstance: {fileID: 1604483198}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1604483198
 PrefabInstance:
   m_ObjectHideFlags: 0
