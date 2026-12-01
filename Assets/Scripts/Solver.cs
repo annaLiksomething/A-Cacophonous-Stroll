@@ -72,6 +72,89 @@ public class Solver : MonoBehaviour
     private Vector4[] wavePlanes = new Vector4[7];
     private Vector4[] groundPlanes = new Vector4[7];
 
+
+public float injectionVelocity = 30f;
+public float injectionInterval = 0.15f;
+
+private float lastInjectionTime = -1f;
+[Header("Blob ripples")]
+public Vector2 blobMapMin = new Vector2(-25f, -25f);
+public Vector2 blobMapMax = new Vector2( 25f,  25f);
+public bool flipU = false;
+public bool flipV = false;
+public float rippleStrength = 5f;
+public float rippleSpeed = 12f;        
+public float rippleWidth = 3f;         
+public float rippleLifetime = 1.5f;   
+public float rippleSurfaceY = 5f;      
+public float rippleSurfaceDepth = 3f;  
+
+const int MaxRipples = 16; // must match MAX_RIPPLES in Sim.compute
+private Vector4[] ripples = new Vector4[MaxRipples];
+private int nextRipple = 0;
+private bool ripplesInitialized = false;
+
+void EnsureRipplesInit(){
+    if (ripplesInitialized) return;
+    for (int i = 0; i < MaxRipples; i++) ripples[i] = new Vector4(0, 0, 0, -1f);
+    ripplesInitialized = true;
+}
+
+public void TriggerBlobDisturbance(float u, float v){
+    EnsureRipplesInit();
+
+    u = Mathf.Clamp01(flipU ? 1f - u : u);
+    v = Mathf.Clamp01(flipV ? 1f - v : v);
+
+    float x = Mathf.Lerp(blobMapMin.x, blobMapMax.x, u);
+    float z = Mathf.Lerp(blobMapMin.y, blobMapMax.y, v);
+
+    ripples[nextRipple] = new Vector4(x, 0f, z, Time.time);
+    nextRipple = (nextRipple + 1) % MaxRipples;
+}
+
+void SendRippleParams(){
+    EnsureRipplesInit();
+    solverShader.SetVectorArray("ripples", ripples);
+    solverShader.SetFloat("rippleNow", Time.time);
+    solverShader.SetFloat("rippleStrength", rippleStrength);
+    solverShader.SetFloat("rippleSpeed", rippleSpeed);
+    solverShader.SetFloat("rippleWidth", rippleWidth);
+    solverShader.SetFloat("rippleLifetime", rippleLifetime);
+    solverShader.SetFloat("rippleSurfaceY", rippleSurfaceY);
+    solverShader.SetFloat("rippleSurfaceDepth", rippleSurfaceDepth);
+}
+public void InjectAtNormalizedPosition(float u, float v){
+    // Prevent excessive particle injections
+    if (Time.time - lastInjectionTime < injectionInterval)
+        return;
+
+    lastInjectionTime = Time.time;
+
+    // Clamp incoming coordinates
+    u = Mathf.Clamp01(u);
+    v = Mathf.Clamp01(v);
+
+    // Convert normalized coordinates into simulation coordinates
+    float x = Mathf.Lerp(minBounds.x, maxBounds.x, u);
+    float z = Mathf.Lerp(minBounds.z, maxBounds.z, v);
+
+    // Spawn/move particles from above the simulation
+    Vector3 pos = new Vector3(x,maxBounds.y - 1f,z);
+
+    solverShader.SetInt("moveBeginIndex", moveParticleBeginIndex);
+    solverShader.SetInt("moveSize", moveParticles);
+
+    solverShader.SetVector("movePos", pos);
+
+    solverShader.SetVector("moveVel",Vector3.down * injectionVelocity);
+
+    solverShader.Dispatch(solverShader.FindKernel("MoveParticles"),1, 1, 1);
+
+    moveParticleBeginIndex = (moveParticleBeginIndex + moveParticles * moveParticles)% numParticles;
+}
+
+
     struct Particle {
         public Vector4 pos; // with pressure.
         public Vector4 vel;
@@ -400,7 +483,7 @@ public class Solver : MonoBehaviour
 
                 Debug.Log($"Total unique hash keys: {set.Count}, Ideal bucket load: {(float)set.Count / numHashes * 100}%");
             }
-
+            SendRippleParams();
             if (!paused) {
                 for (int iter = 0; iter < 1; iter++) {
                     solverShader.Dispatch(solverShader.FindKernel("CalcPressure"), Mathf.CeilToInt((float)numParticles / 128), 1, 1);

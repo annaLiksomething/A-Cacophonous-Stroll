@@ -334,6 +334,7 @@ GameObject:
   - component: {fileID: 963194234}
   - component: {fileID: 963194232}
   - component: {fileID: 963194233}
+  - component: {fileID: 963194235}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -452,6 +453,18 @@ MonoBehaviour:
   cacophenousDebugTexture: {fileID: 0}
   debugRenderer: {fileID: 2118514189}
   moveParticles: 10
+  injectionVelocity: 30
+  injectionInterval: 0.15
+  blobMapMin: {x: -25, y: -25}
+  blobMapMax: {x: 25, y: 25}
+  flipU: 0
+  flipV: 0
+  rippleStrength: 4
+  rippleSpeed: 12
+  rippleWidth: 3
+  rippleLifetime: 1.5
+  rippleSurfaceY: 5
+  rippleSurfaceDepth: 3
 --- !u!114 &963194230
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -601,6 +614,28 @@ MonoBehaviour:
   _targetRenderer: {fileID: 0}
   _targetMaterialProperty: 
   _resources: {fileID: 11400000, guid: f449ebbe2051c2e4d993eaa773a410de, type: 2}
+--- !u!114 &963194235
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 963194225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2be63536058afa489827d51d01badc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  udpPort: 9000
+  xAddress: /blob0:u
+  yAddress: /blob0:v
+  fluidSolver: {fileID: 963194229}
+  enableInteraction: 1
+  movementThreshold: 0.02
+  cooldown: 0.1
+  lostTimeout: 0.5
+  xCoord: 0
+  yCoord: 0
 --- !u!1 &2118514187
 GameObject:
   m_ObjectHideFlags: 0

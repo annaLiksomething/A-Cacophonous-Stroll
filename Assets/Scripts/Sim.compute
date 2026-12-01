@@ -55,6 +55,17 @@ uint moveSize;
 float3 movePos;
 float3 moveVel;
 
+// Ripple interaction
+#define MAX_RIPPLES 16          
+float4 ripples[MAX_RIPPLES];    
+float rippleNow;
+float rippleStrength;
+float rippleSpeed;
+float rippleWidth;
+float rippleLifetime;
+float rippleSurfaceY;
+float rippleSurfaceDepth;
+
 RWStructuredBuffer<Particle> particles;
 RWStructuredBuffer<Particle> sorted;
 
@@ -309,7 +320,7 @@ void CalcPressure (uint3 id : SV_DispatchThreadID)
 [numthreads(128,1,1)]
 void CalcForces (uint3 id : SV_DispatchThreadID)
 {
-    if (id.x < numParticles) {
+     if (id.x < numParticles) {
         Particle pi = sorted[id.x];
 
         float3 force = 0;
@@ -340,17 +351,31 @@ void CalcForces (uint3 id : SV_DispatchThreadID)
 
         // Gravity
         force += gravity * float3(0,-1,0);
-        
-        // Cacophenous Forces - currently works best with height map instead of normal
-        
         float2 normPos = pi.pos.xz / 50.0 + 0.5;
         uint2 cacoIdx = normPos * cacophenousTexDims;
         float cacoValue = cacophenousTex[cacoIdx].x;
         if (cacoValue > 0.01) {
             force += 5 * cacoValue * float3(0,1,0);
         }
-        // force += (cacophenousTex[cacoIdx].xzy * 2 - 1) * float3(-1,1,-1);
-        // force += (cacophenousTex.SampleLevel(linearClampSampler, normPos, 0).xzy * 2 - 1) * 4 * float3(-1,1,-1);
+
+        if (pi.pos.y > rippleSurfaceY - rippleSurfaceDepth){
+            for (int r = 0; r < MAX_RIPPLES; r++){
+                float startTime = ripples[r].w;
+                if (startTime < 0) continue;
+
+                float age = rippleNow - startTime;
+                if (age < 0 || age > rippleLifetime) continue;
+
+                float dist = distance(pi.pos.xz, ripples[r].xz);
+                float ringRadius = age * rippleSpeed;
+                float rx = (dist - ringRadius) / rippleWidth;
+
+                float wave = 2.0 * rx * exp(-rx * rx);
+
+                float fade = 1.0 - age / rippleLifetime;
+                force.y += rippleStrength * wave * fade * fade;
+            }
+        }
 
         debugTex[cacoIdx] = cacophenousTex[cacoIdx];
 
