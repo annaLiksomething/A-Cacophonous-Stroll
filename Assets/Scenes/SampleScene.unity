@@ -439,8 +439,8 @@ MonoBehaviour:
   viscosity: 0.02
   gravity: 10
   deltaTime: 0.025
-  minBounds: {x: -25, y: 0, z: -25}
-  maxBounds: {x: 25, y: 100, z: 25}
+  minBounds: {x: -51, y: 0, z: -30}
+  maxBounds: {x: 51, y: 100, z: 30}
   solverShader: {fileID: 7200000, guid: f4000e3305ec3b14b8f7b31781bb32dd, type: 3}
   renderShader: {fileID: 4800000, guid: d422c3fc5e6461b4da80424ed4deb459, type: 3}
   renderMat: {fileID: 2100000, guid: 6378f3d1b6e448e41ae0a514bce49add, type: 2}
@@ -626,16 +626,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2be63536058afa489827d51d01badc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  udpPort: 9000
-  xAddress: /blob0:u
-  yAddress: /blob0:v
-  fluidSolver: {fileID: 963194229}
-  enableInteraction: 1
-  movementThreshold: 0.02
-  cooldown: 0.1
-  lostTimeout: 0.5
-  xCoord: 0
-  yCoord: 0
 --- !u!1 &2118514187
 GameObject:
   m_ObjectHideFlags: 0

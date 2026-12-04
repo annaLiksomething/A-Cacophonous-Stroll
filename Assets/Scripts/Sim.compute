@@ -89,6 +89,8 @@ RWTexture2D<float4> debugTex;
 SamplerState linearClampSampler;
 uint2 cacophenousTexDims;
 
+float3 boxLengths;
+
 uint3 murmur_32_scramble(uint3 k) {
     k *= 0xcc9e2d51;
     k = (k << 15) | (k >> 17);
@@ -351,7 +353,7 @@ void CalcForces (uint3 id : SV_DispatchThreadID)
 
         // Gravity
         force += gravity * float3(0,-1,0);
-        float2 normPos = pi.pos.xz / 50.0 + 0.5;
+        float2 normPos = pi.pos.xz / boxLengths.xz + 0.5;
         uint2 cacoIdx = normPos * cacophenousTexDims;
         float cacoValue = cacophenousTex[cacoIdx].x;
         if (cacoValue > 0.01) {
