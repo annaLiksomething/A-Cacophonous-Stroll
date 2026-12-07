@@ -429,7 +429,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7632611a3bb3d1244804dcbf01056fb5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  numParticles: 150000
+  numParticles: 200000
   initSize: 37
   radius: 1
   gasConstant: 10
@@ -439,8 +439,8 @@ MonoBehaviour:
   viscosity: 0.02
   gravity: 10
   deltaTime: 0.025
-  minBounds: {x: -25, y: 0, z: -25}
-  maxBounds: {x: 25, y: 100, z: 25}
+  minBounds: {x: -51, y: 0, z: -30}
+  maxBounds: {x: 51, y: 100, z: 30}
   solverShader: {fileID: 7200000, guid: f4000e3305ec3b14b8f7b31781bb32dd, type: 3}
   renderShader: {fileID: 4800000, guid: d422c3fc5e6461b4da80424ed4deb459, type: 3}
   renderMat: {fileID: 2100000, guid: 6378f3d1b6e448e41ae0a514bce49add, type: 2}
@@ -455,8 +455,8 @@ MonoBehaviour:
   moveParticles: 10
   injectionVelocity: 30
   injectionInterval: 0.15
-  blobMapMin: {x: -25, y: -25}
-  blobMapMax: {x: 25, y: 25}
+  blobMapMin: {x: -250, y: -250}
+  blobMapMax: {x: 250, y: 250}
   flipU: 0
   flipV: 0
   rippleStrength: 4

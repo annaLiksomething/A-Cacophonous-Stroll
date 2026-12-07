@@ -191,12 +191,15 @@ public void InjectAtNormalizedPosition(float u, float v){
             waveTime += deltaTime;
         }
 
-        boxPlanes[0] = GetPlaneEq(new Vector3(0, 0, 0), Vector3.up);
-        boxPlanes[1] = GetPlaneEq(new Vector3(0, 100, 0), Vector3.down);
-        boxPlanes[2] = GetPlaneEq(new Vector3(-25, 0, 0), Vector3.right);
-        boxPlanes[3] = GetPlaneEq(new Vector3(25, 0, 0), Vector3.left);
-        boxPlanes[4] = GetPlaneEq(new Vector3(0, 0, -25), Vector3.forward);
-        boxPlanes[5] = GetPlaneEq(new Vector3(0, 0, 25), Vector3.back);
+        boxPlanes[0] = GetPlaneEq(new Vector3(0, minBounds.y, 0), Vector3.up);
+        boxPlanes[1] = GetPlaneEq(new Vector3(0, maxBounds.y, 0), Vector3.down);
+        boxPlanes[2] = GetPlaneEq(new Vector3(minBounds.x, 0, 0), Vector3.right);
+        boxPlanes[3] = GetPlaneEq(new Vector3(maxBounds.x, 0, 0), Vector3.left);
+        boxPlanes[4] = GetPlaneEq(new Vector3(0, 0, minBounds.z), Vector3.forward);
+        boxPlanes[5] = GetPlaneEq(new Vector3(0, 0, maxBounds.z), Vector3.back);
+
+        Vector3 boxLengths = maxBounds - minBounds;
+        solverShader.SetVector("boxLengths", boxLengths);
 
         wavePlanes[0] = GetPlaneEq(new Vector3(0, 0, 0), Vector3.up);
         wavePlanes[1] = GetPlaneEq(new Vector3(0, 100, 0), Vector3.down);
