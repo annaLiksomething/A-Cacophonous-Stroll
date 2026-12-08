@@ -354,7 +354,7 @@ void CalcForces (uint3 id : SV_DispatchThreadID)
 
         // Gravity
         force += gravity * float3(0,-1,0);
-        float2 normPos = (pi.pos.xz - minBoundsXZ) / boxLengths.xz;
+        float2 normPos = pi.pos.xz / boxLengths.xz + 0.5;
         uint2 cacoIdx = normPos * cacophenousTexDims;
         float cacoValue = cacophenousTex[cacoIdx].x;
         if (cacoValue > 0.01) {

@@ -335,6 +335,7 @@ GameObject:
   - component: {fileID: 963194232}
   - component: {fileID: 963194233}
   - component: {fileID: 963194235}
+  - component: {fileID: 963194236}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -429,7 +430,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7632611a3bb3d1244804dcbf01056fb5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  numParticles: 200000
+  numParticles: 300000
   initSize: 37
   radius: 1
   gasConstant: 10
@@ -455,14 +456,14 @@ MonoBehaviour:
   moveParticles: 10
   injectionVelocity: 30
   injectionInterval: 0.15
-  blobMapMin: {x: -250, y: -250}
-  blobMapMax: {x: 250, y: 250}
+  blobMapMin: {x: -25, y: -25}
+  blobMapMax: {x: 25, y: 25}
   flipU: 0
-  flipV: 0
-  rippleStrength: 30
-  rippleSpeed: 25
+  flipV: 1
+  rippleStrength: 4
+  rippleSpeed: 12
   rippleWidth: 5
-  rippleLifetime: 2.5
+  rippleLifetime: 2
   rippleSurfaceY: 3
   rippleSurfaceDepth: 3
 --- !u!114 &963194230
@@ -636,6 +637,24 @@ MonoBehaviour:
   lostTimeout: 0.5
   xCoord: 0
   yCoord: 0
+--- !u!114 &963194236
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 963194225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45099d624c1e6c14e9514f4e5ea1ed9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Klak.Spout.Runtime::Klak.Spout.SpoutSender
+  _spoutName: Spout Sender
+  _keepAlpha: 0
+  _captureMethod: 0
+  _sourceCamera: {fileID: 0}
+  _sourceTexture: {fileID: 0}
+  _resources: {fileID: 11400000, guid: f449ebbe2051c2e4d993eaa773a410de, type: 2}
 --- !u!1 &2118514187
 GameObject:
   m_ObjectHideFlags: 0
