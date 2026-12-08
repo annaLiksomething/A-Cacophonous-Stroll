@@ -459,11 +459,11 @@ MonoBehaviour:
   blobMapMax: {x: 250, y: 250}
   flipU: 0
   flipV: 0
-  rippleStrength: 4
-  rippleSpeed: 12
-  rippleWidth: 3
-  rippleLifetime: 1.5
-  rippleSurfaceY: 5
+  rippleStrength: 30
+  rippleSpeed: 25
+  rippleWidth: 5
+  rippleLifetime: 2.5
+  rippleSurfaceY: 3
   rippleSurfaceDepth: 3
 --- !u!114 &963194230
 MonoBehaviour:

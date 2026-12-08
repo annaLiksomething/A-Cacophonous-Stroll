@@ -106,8 +106,8 @@ public void TriggerBlobDisturbance(float u, float v){
     u = Mathf.Clamp01(flipU ? 1f - u : u);
     v = Mathf.Clamp01(flipV ? 1f - v : v);
 
-    float x = Mathf.Lerp(blobMapMin.x, blobMapMax.x, u);
-    float z = Mathf.Lerp(blobMapMin.y, blobMapMax.y, v);
+    float x = Mathf.Lerp(minBounds.x, maxBounds.x, u);
+    float z = Mathf.Lerp(minBounds.z, maxBounds.z, v);
 
     ripples[nextRipple] = new Vector4(x, 0f, z, Time.time);
     nextRipple = (nextRipple + 1) % MaxRipples;
@@ -121,7 +121,7 @@ void SendRippleParams(){
     solverShader.SetFloat("rippleSpeed", rippleSpeed);
     solverShader.SetFloat("rippleWidth", rippleWidth);
     solverShader.SetFloat("rippleLifetime", rippleLifetime);
-    solverShader.SetFloat("rippleSurfaceY", rippleSurfaceY);
+    solverShader.SetFloat("rippleSurfaceY", minBounds.y + rippleSurfaceY);
     solverShader.SetFloat("rippleSurfaceDepth", rippleSurfaceDepth);
 }
 public void InjectAtNormalizedPosition(float u, float v){
@@ -411,6 +411,13 @@ public void InjectAtNormalizedPosition(float u, float v){
                     moveParticleBeginIndex = (moveParticleBeginIndex + moveParticles * moveParticles) % numParticles;
                 }
             }
+            if (Input.GetKeyDown(KeyCode.Y)) {
+    Particle[] p = new Particle[numParticles];
+    particlesBuffer.GetData(p);
+    float sum = 0, max = 0;
+    foreach (var q in p) { sum += q.pos.y; if (q.pos.y > max) max = q.pos.y; }
+    Debug.Log($"avg y: {sum / numParticles}, max y: {max}");
+}
 
             if (Input.GetKeyDown(KeyCode.Space)) {
                 paused = !paused;
