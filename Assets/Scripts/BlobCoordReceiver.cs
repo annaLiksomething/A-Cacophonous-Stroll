@@ -4,42 +4,58 @@ using UnityEngine;
 public class BlobCoordReceiver : MonoBehaviour
 {
     [SerializeField] int udpPort = 9000;
-    [SerializeField] string xAddress = "/blob0:u";
-    [SerializeField] string yAddress = "/blob0:v";
+    [SerializeField] int maxBlobs = 2;
+    [SerializeField] string addressPrefix = "/blob";  // /blob0:u, /blob1:u ...
     [SerializeField] private Solver fluidSolver;
 
     [Header("Interaction")]
-    [SerializeField] bool enableInteraction = true;
     [SerializeField] float movementThreshold = 0.02f;
-    [SerializeField] float cooldown = 0.1f;        
-    [SerializeField] float lostTimeout = 0.5f;    
+    [SerializeField] float cooldown = 0.2f;
+    [SerializeField] float lostTimeout = 0.5f;
 
     OscServer server;
-    public float xCoord;
-    public float yCoord;
 
-    int messageCount; 
-    int lastSeenCount;
-    float lastMessageTime;
+    float[] xCoord, yCoord;
+    int[] messageCount, lastSeenCount;
+    float[] lastMessageTime;
+    bool[] hasPrev;
+    float[] prevX, prevY, lastCheckTime;
 
-    bool hasPrev;
-    float prevX, prevY;
-    float lastCheckTime = -1f;
+    void Allocate()
+    {
+        xCoord = new float[maxBlobs];
+        yCoord = new float[maxBlobs];
+        messageCount = new int[maxBlobs];
+        lastSeenCount = new int[maxBlobs];
+        lastMessageTime = new float[maxBlobs];
+        hasPrev = new bool[maxBlobs];
+        prevX = new float[maxBlobs];
+        prevY = new float[maxBlobs];
+        lastCheckTime = new float[maxBlobs];
+    }
 
     void OnEnable()
     {
+        Allocate();
         server = new OscServer(udpPort);
 
-        server.MessageDispatcher.AddCallback(xAddress, (string address, OscDataHandle data) =>
+        for (int i = 0; i < maxBlobs; i++)
         {
-            xCoord = data.GetElementAsFloat(0);
-            messageCount++;
-        });
+            int idx = i;
 
-        server.MessageDispatcher.AddCallback(yAddress, (string address, OscDataHandle data) =>
-        {
-            yCoord = data.GetElementAsFloat(0);
-        });
+            server.MessageDispatcher.AddCallback($"{addressPrefix}{idx}:u",
+                (string address, OscDataHandle data) =>
+                {
+                    xCoord[idx] = data.GetElementAsFloat(0);
+                    messageCount[idx]++;
+                });
+
+            server.MessageDispatcher.AddCallback($"{addressPrefix}{idx}:v",
+                (string address, OscDataHandle data) =>
+                {
+                    yCoord[idx] = data.GetElementAsFloat(0);
+                });
+        }
     }
 
     void OnDisable()
@@ -50,42 +66,44 @@ public class BlobCoordReceiver : MonoBehaviour
 
     void Update()
     {
-        if (fluidSolver == null || !enableInteraction) return;
+        if (fluidSolver == null || xCoord == null) return;
 
-        // Detect whether OSC data is still arriving
-        if (messageCount != lastSeenCount)
+        for (int i = 0; i < maxBlobs; i++)
         {
-            lastSeenCount = messageCount;
-            lastMessageTime = Time.time;
+            if (messageCount[i] != lastSeenCount[i])
+            {
+                lastSeenCount[i] = messageCount[i];
+                lastMessageTime[i] = Time.time;
+            }
+            if (lastSeenCount[i] == 0) continue;
+
+            if (Time.time - lastMessageTime[i] > lostTimeout)
+            {
+                hasPrev[i] = false; // blob gone
+                continue;
+            }
+
+            float x = xCoord[i];
+            float y = yCoord[i];
+
+            if (!hasPrev[i])
+            {
+                prevX[i] = x; prevY[i] = y;
+                hasPrev[i] = true;
+                lastCheckTime[i] = Time.time;
+                continue;
+            }
+
+            if (Time.time - lastCheckTime[i] < cooldown) continue;
+
+            float dx = x - prevX[i];
+            float dy = y - prevY[i];
+
+            if (Mathf.Sqrt(dx * dx + dy * dy) > movementThreshold)
+                fluidSolver.TriggerBlobDisturbance(x, y);
+
+            prevX[i] = x; prevY[i] = y;
+            lastCheckTime[i] = Time.time;
         }
-        if (lastSeenCount == 0) return;
-
-        if (Time.time - lastMessageTime > lostTimeout)
-        {
-            hasPrev = false; // blob gone
-            return;
-        }
-
-        float x = xCoord;
-        float y = yCoord;
-        if (!hasPrev)
-        {
-            prevX = x; prevY = y;
-            hasPrev = true;
-            lastCheckTime = Time.time;
-            return;
-        }
-
-        if (Time.time - lastCheckTime < cooldown) return;
-
-        float dx = x - prevX;
-        float dy = y - prevY;
-        float dist = Mathf.Sqrt(dx * dx + dy * dy);
-
-        if (dist > movementThreshold)
-            fluidSolver.TriggerBlobDisturbance(x, y);
-
-        prevX = x; prevY = y;
-        lastCheckTime = Time.time;
     }
 }

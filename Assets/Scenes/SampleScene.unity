@@ -455,8 +455,8 @@ MonoBehaviour:
   moveParticles: 10
   injectionVelocity: 30
   injectionInterval: 0.15
-  blobMapMin: {x: -250, y: -250}
-  blobMapMax: {x: 250, y: 250}
+  blobMapMin: {x: -25, y: -25}
+  blobMapMax: {x: 25, y: 25}
   flipU: 0
   flipV: 0
   rippleStrength: 30
@@ -627,15 +627,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   udpPort: 9000
-  xAddress: /blob0:u
-  yAddress: /blob0:v
+  maxBlobs: 2
+  addressPrefix: /blob
   fluidSolver: {fileID: 963194229}
   enableInteraction: 1
   movementThreshold: 0.02
   cooldown: 0.1
   lostTimeout: 0.5
-  xCoord: 0
-  yCoord: 0
 --- !u!1 &2118514187
 GameObject:
   m_ObjectHideFlags: 0
